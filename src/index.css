@@ -68,6 +68,25 @@ body {
 
 code, pre, kbd, .font-mono { font-family: var(--font-mono); letter-spacing: 0; }
 
+/* Tailwind v4's preflight drops the v3 `button { cursor: pointer }` reset,
+   which leaves every control with the default arrow. */
+button,
+[role="button"],
+summary,
+select,
+label:has(input[type="checkbox"]),
+input[type="checkbox"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"],
+select:disabled {
+  cursor: not-allowed;
+}
+
+a { cursor: pointer; }
+
 /* ---------- Ambient background ---------- */
 .app-bg::before {
   content: "";
