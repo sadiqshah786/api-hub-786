@@ -71,7 +71,7 @@ export function Landing({ stats, categories, index, dark, onToggleTheme, onSearc
   return (
     <div className="app-bg relative min-h-screen">
       {/* ---------- Nav ---------- */}
-      <header className="relative z-20">
+      <header className="relative z-40">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-3 px-5">
           <div className="flex items-center gap-2.5">
             <span
