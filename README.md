@@ -17,7 +17,7 @@ npm run preview  # preview the build
 
 **Landing (`#/`)** — full-width hero with a live search box: typing shows the top matching APIs inline, and Enter (or a suggestion, category card or popular chip) takes you straight into the directory with that filter already applied.
 
-**Submit (`#/submit`)** — public form to contribute an API, with live card preview and duplicate-URL detection.
+**Submit (`#/submit`)** — Google sign-in gated form to contribute an API, with live card preview and duplicate-URL detection.
 
 **Admin (`#/admin`)** — Google sign-in gated review queue: approve (with edits), reject with a reason, or delete.
 
@@ -35,8 +35,9 @@ npm run preview  # preview the build
 
 ## Community submissions (Firebase)
 
-Anyone can submit an API at `#/submit`; it lands in a **pending** queue and only appears in the
-directory after an admin approves it at `#/admin`. Approved entries stream in live via Firestore
+Signed-in users can submit an API at `#/submit` (Google sign-in required, which keeps the
+queue spam-free and gives the reviewer a way to follow up); it lands in a **pending** queue and
+only appears in the directory after an admin approves it at `#/admin`. Approved entries stream in live via Firestore
 `onSnapshot` and are merged into the same search, filters and category counts as the static
 dataset, marked with a **Community** badge.
 
@@ -59,7 +60,7 @@ dataset, marked with a **Community** badge.
 | `auth` | `none` \| `apiKey` \| `oauth` \| `unknown` |
 | `https` (bool), `cors` | `yes` \| `no` \| `unknown` |
 | `docsNotes` | free-text note for the reviewer |
-| `submittedBy` | `{ name, email }`, both optional |
+| `submittedBy` | `{ uid, name, email, photoURL }` from the signed-in Google account |
 | `status` | `pending` \| `approved` \| `rejected` |
 | `createdAt`, `reviewedAt`, `reviewedBy`, `rejectionReason` | review trail |
 

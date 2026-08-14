@@ -33,8 +33,9 @@ export function toApi(id, d) {
   }
 }
 
-export async function submitApi(values) {
+export async function submitApi(values, user) {
   if (!isConfigured) throw new Error('Firebase is not configured.')
+  if (!user) throw new Error('You must be signed in to submit an API.')
   const payload = {
     name: values.name.trim(),
     category: values.category.trim(),
@@ -48,8 +49,10 @@ export async function submitApi(values) {
     cors: values.cors,
     docsNotes: values.docsNotes.trim(),
     submittedBy: {
-      name: values.submitterName.trim(),
-      email: values.submitterEmail.trim(),
+      uid: user.uid,
+      name: (values.submitterName || user.displayName || '').trim(),
+      email: user.email || '',
+      photoURL: user.photoURL || '',
     },
     status: STATUS.PENDING,
     createdAt: serverTimestamp(),
@@ -113,9 +116,21 @@ export function deleteSubmission(docId) {
   return deleteDoc(doc(db, COLLECTION, docId))
 }
 
-/** One-off read, used to warn about duplicate URLs before submitting. */
+/**
+ * Best-effort duplicate check before submitting. Security rules only let a
+ * normal user read approved docs, so the query is scoped to those; a failure
+ * here must never block a submission, hence the empty-array fallback.
+ */
 export async function findByUrl(url) {
   if (!isConfigured) return []
-  const snap = await getDocs(query(collection(db, COLLECTION), where('url', '==', url.trim())))
-  return snap.docs.map((d) => ({ docId: d.id, ...d.data() }))
+  try {
+    const snap = await getDocs(query(
+      collection(db, COLLECTION),
+      where('url', '==', url.trim()),
+      where('status', '==', STATUS.APPROVED),
+    ))
+    return snap.docs.map((d) => ({ docId: d.id, ...d.data() }))
+  } catch {
+    return []
+  }
 }

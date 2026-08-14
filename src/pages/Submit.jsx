@@ -1,20 +1,29 @@
 import { useState } from 'react'
 import {
   PlugZap, ArrowLeft, Send, CircleCheck, CircleAlert, Loader2, Link2,
-  KeyRound, ShieldCheck, Globe, Info, Plus,
+  KeyRound, ShieldCheck, Globe, Info, Plus, LogOut, UserRound,
 } from 'lucide-react'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { submitApi, findByUrl } from '../lib/submissions'
 import { isConfigured } from '../lib/firebase'
+import { useAuth } from '../lib/useAuth'
 import { Footer } from '../components/Footer'
 
 const EMPTY = {
   name: '', url: '', category: '', newCategory: '', sub: '', desc: '',
   auth: 'none', https: true, cors: 'unknown', docsNotes: '',
-  submitterName: '', submitterEmail: '',
 }
 
 const NEW_CATEGORY = '__new__'
+
+const GoogleMark = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+    <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.2-.4-4.7H24v8.9h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1c4.1-3.8 6.6-9.4 6.6-16.3z" />
+    <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.2l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.2 15.5 46 24 46z" />
+    <path fill="#FBBC05" d="M11.8 28.4c-.4-1.3-.7-2.7-.7-4.4s.3-3.1.7-4.4v-5.7H4.5C2.9 17.1 2 20.4 2 24s.9 6.9 2.5 10.1l7.3-5.7z" />
+    <path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.8 4.5 13.9l7.3 5.7c1.7-5.2 6.5-8.8 12.2-8.8z" />
+  </svg>
+)
 
 function Field({ label, hint, required, error, children }) {
   return (
@@ -39,6 +48,7 @@ const inputCls =
   'placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_14%,transparent)]'
 
 export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stats }) {
+  const { user, loading: authLoading, error: authError, login, logout } = useAuth()
   const [v, setV] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
@@ -67,9 +77,6 @@ export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stat
     if (!resolvedCategory) e.category = 'Pick a category, or add a new one.'
     if (!v.desc.trim()) e.desc = 'A one-line description helps people find it.'
     else if (v.desc.trim().length < 15) e.desc = 'Please write at least 15 characters.'
-    if (v.submitterEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.submitterEmail.trim())) {
-      e.submitterEmail = 'Enter a valid email, or leave it blank.'
-    }
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -88,7 +95,7 @@ export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stat
         setBusy(false)
         return
       }
-      await submitApi({ ...v, category: resolvedCategory })
+      await submitApi({ ...v, category: resolvedCategory }, user)
       setDone(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
@@ -149,6 +156,37 @@ export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stat
                 Back to directory
               </button>
             </div>
+          </div>
+        ) : authLoading ? (
+          <div className="flex items-center justify-center gap-2 py-24 text-sm text-[var(--muted)]">
+            <Loader2 size={16} className="animate-spin" /> Checking your session…
+          </div>
+        ) : !user ? (
+          <div className="mx-auto max-w-sm rounded-3xl border border-[var(--line)] bg-[var(--panel)] p-8 text-center shadow-[var(--shadow-md)]">
+            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[color-mix(in_oklab,var(--accent)_13%,transparent)] text-[var(--accent)]">
+              <UserRound size={22} strokeWidth={1.9} />
+            </span>
+            <h1 className="mt-4 text-xl font-bold tracking-[-0.02em]">Sign in to submit</h1>
+            <p className="mt-2 text-[13px] leading-6 text-[var(--muted)]">
+              We ask for a Google account so the reviewer can follow up on your submission,
+              and to keep spam out of the queue.
+            </p>
+            <button
+              onClick={login}
+              disabled={!isConfigured}
+              className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--panel-2)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <GoogleMark /> Continue with Google
+            </button>
+            {authError && <p className="mt-3 text-[12px] text-rose-500">{authError}</p>}
+            {!isConfigured && (
+              <p className="mt-3 text-[12px] text-amber-600 dark:text-amber-400">
+                Firebase is not configured — add your keys to .env and restart the dev server.
+              </p>
+            )}
+            <button onClick={onBrowse} className="mt-4 text-[13px] font-medium text-[var(--muted)] transition hover:text-[var(--accent)]">
+              Back to the directory
+            </button>
           </div>
         ) : (
           <>
@@ -280,15 +318,29 @@ export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stat
               </section>
 
               <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-[var(--shadow-sm)]">
-                <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">About you</h2>
-                <p className="mb-4 text-[12px] text-[var(--muted)]">Optional — only so the admin can reach you if something needs clarifying.</p>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Your name" hint="optional">
-                    <input className={inputCls} value={v.submitterName} onChange={set('submitterName')} placeholder="Sadiq Shah" />
-                  </Field>
-                  <Field label="Your email" hint="optional" error={errors.submitterEmail}>
-                    <input className={inputCls} value={v.submitterEmail} onChange={set('submitterEmail')} placeholder="you@example.com" />
-                  </Field>
+                <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Submitting as</h2>
+                <p className="mb-4 text-[12px] text-[var(--muted)]">
+                  Attached to your submission so the admin can reach you if something needs clarifying.
+                </p>
+                <div className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel-2)] p-3">
+                  {user.photoURL ? (
+                    <img src={user.photoURL} alt="" className="size-10 shrink-0 rounded-full" referrerPolicy="no-referrer" />
+                  ) : (
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--accent)_13%,transparent)] text-[var(--accent)]">
+                      <UserRound size={19} strokeWidth={1.9} />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-medium text-[var(--text)]">{user.displayName || 'Signed in'}</p>
+                    <p className="truncate text-[12px] text-[var(--muted)]">{user.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:text-rose-500"
+                  >
+                    <LogOut size={13} strokeWidth={2} /> Sign out
+                  </button>
                 </div>
               </section>
 
