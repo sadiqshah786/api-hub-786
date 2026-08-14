@@ -30,7 +30,7 @@ export function Badge({ tone = 'slate', children, className = '', style }) {
   )
 }
 
-export function CopyButton({ value, label = 'Copy', className = '' }) {
+export function CopyButton({ value, label = 'Copy', className = '', onCopy }) {
   const [done, setDone] = useState(false)
   return (
     <button
@@ -40,6 +40,7 @@ export function CopyButton({ value, label = 'Copy', className = '' }) {
         e.stopPropagation()
         navigator.clipboard?.writeText(value).then(() => {
           setDone(true)
+          onCopy?.()
           setTimeout(() => setDone(false), 1400)
         })
       }}

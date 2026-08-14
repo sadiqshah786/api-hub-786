@@ -7,6 +7,7 @@ import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { submitApi, findByUrl } from '../lib/submissions'
 import { isConfigured } from '../lib/firebase'
 import { useAuth } from '../lib/useAuth'
+import { track } from '../lib/analytics'
 import { Footer } from '../components/Footer'
 
 const EMPTY = {
@@ -48,7 +49,7 @@ const inputCls =
   'placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_14%,transparent)]'
 
 export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stats }) {
-  const { user, loading: authLoading, error: authError, login, logout } = useAuth()
+  const { user, loading: authLoading, error: authError, login, logout } = useAuth('submit')
   const [v, setV] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
@@ -85,20 +86,27 @@ export function Submit({ categories, dark, onToggleTheme, onHome, onBrowse, stat
     ev.preventDefault()
     setFailure('')
     setDupe(null)
-    if (!validate()) return
+    if (!validate()) {
+      track.submitBlocked('validation')
+      return
+    }
 
+    track.submitStart()
     setBusy(true)
     try {
       const existing = await findByUrl(v.url)
       if (existing.length) {
         setDupe(existing[0])
+        track.submitBlocked('duplicate_url')
         setBusy(false)
         return
       }
       await submitApi({ ...v, category: resolvedCategory }, user)
+      track.submitSuccess(resolvedCategory, v.category === NEW_CATEGORY)
       setDone(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
+      track.submitBlocked('error')
       setFailure(err.message || 'Could not save your submission. Please try again.')
     } finally {
       setBusy(false)

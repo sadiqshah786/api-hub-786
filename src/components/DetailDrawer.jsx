@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { Badge, CopyButton } from './Bits'
+import { track } from '../lib/analytics'
 
 const SNIPPETS = (api) => ({
   curl: `curl -X GET "${api.url}"${api.auth === 'apiKey' ? ` \\\n  -H "Authorization: Bearer $API_KEY"` : ''}`,
@@ -138,7 +139,7 @@ export function DetailDrawer({ api, fav, onToggleFav, onClose, onPickCategory })
                 <code>{snippets[tab]}</code>
               </pre>
               <div className="absolute right-1.5 top-1.5">
-                <CopyButton value={snippets[tab]} label="" />
+                <CopyButton value={snippets[tab]} label="" onCopy={() => track.copySnippet(api, tab)} />
               </div>
             </div>
           </section>
@@ -167,7 +168,7 @@ export function DetailDrawer({ api, fav, onToggleFav, onClose, onPickCategory })
 
         <div className="flex shrink-0 gap-2 border-t border-[var(--line)] p-4">
           <button
-            onClick={() => onToggleFav(api.id)}
+            onClick={() => onToggleFav(api)}
             className={`inline-flex items-center gap-2 rounded-xl border border-[var(--line)] px-3.5 py-2.5 text-sm font-medium transition
               hover:bg-[var(--panel-2)] ${fav ? 'text-amber-400' : 'text-[var(--muted)]'}`}
           >
@@ -178,6 +179,7 @@ export function DetailDrawer({ api, fav, onToggleFav, onClose, onPickCategory })
             href={api.url}
             target="_blank"
             rel="noreferrer noopener"
+            onClick={() => track.openDocs(api)}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)]
               transition hover:opacity-90 active:scale-[.99]"
           >

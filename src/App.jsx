@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import RAW from './data/apis.json'
 import { buildIndex } from './lib/search'
 import { watchApproved } from './lib/submissions'
+import { track } from './lib/analytics'
 import { Landing } from './pages/Landing'
 import { Browse } from './pages/Browse'
 import { Submit } from './pages/Submit'
@@ -69,7 +70,10 @@ export default function App() {
     if (!window.location.hash) window.history.replaceState(null, '', '#/')
   }, [])
 
-  useEffect(() => { window.scrollTo({ top: 0 }) }, [route])
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+    track.pageView(route)
+  }, [route])
 
   // ---- Community submissions that admins have approved ----
   useEffect(() => watchApproved(setCommunity), [])
@@ -89,11 +93,14 @@ export default function App() {
   const [favs, setFavs] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')) } catch { return new Set() }
   })
-  const toggleFav = useCallback((id) => {
+  const toggleFav = useCallback((api) => {
+    const id = typeof api === 'object' ? api.id : api
     setFavs((prev) => {
       const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
+      const saved = !next.has(id)
+      saved ? next.add(id) : next.delete(id)
       localStorage.setItem(FAV_KEY, JSON.stringify([...next]))
+      if (typeof api === 'object') track.saveApi(api, saved)
       return next
     })
   }, [])
@@ -122,11 +129,18 @@ export default function App() {
   const goBrowse = useCallback(() => navigate({ route: 'browse' }), [navigate])
   const goSubmit = useCallback(() => navigate({ route: 'submit' }), [navigate])
   const goAdmin = useCallback(() => navigate({ route: 'admin' }), [navigate])
-  const goSearch = useCallback((term) => navigate({ route: 'browse', query: term, showFavs: false }), [navigate])
-  const goCategory = useCallback((cat) => navigate({ route: 'browse', category: cat, query: '', showFavs: false }), [navigate])
+  const goSearch = useCallback((term) => {
+    track.search(term)
+    navigate({ route: 'browse', query: term, showFavs: false })
+  }, [navigate])
+  const goCategory = useCallback((cat) => {
+    if (cat) track.selectCategory(cat)
+    navigate({ route: 'browse', category: cat, query: '', showFavs: false })
+  }, [navigate])
   const goSaved = useCallback(() => navigate({ route: 'browse', showFavs: true, query: '', category: null }), [navigate])
 
   const openApi = useCallback((api) => {
+    track.viewApi(api)
     setSelected(api)
     if (parseHash().route === 'home') navigate({ route: 'browse' })
   }, [navigate])
@@ -161,6 +175,7 @@ export default function App() {
           onBrowse={goBrowse}
           onShowSaved={goSaved}
           onSubmit={goSubmit}
+          onAdmin={goAdmin}
         />
       )}
 
@@ -178,11 +193,12 @@ export default function App() {
           index={index}
           favs={favs}
           onToggleFav={toggleFav}
-          onOpenApi={setSelected}
+          onOpenApi={openApi}
           onOpenPalette={() => setPaletteOpen(true)}
           {...themeProps}
           onHome={goHome}
           onSubmit={goSubmit}
+          onAdmin={goAdmin}
         />
       )}
 

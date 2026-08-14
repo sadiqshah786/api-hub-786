@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Star, ArrowUpRight, ShieldCheck, Globe, KeyRound, Users } from 'lucide-react'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { Highlight, Badge } from './Bits'
+import { track } from '../lib/analytics'
 
 function ApiCardBase({ api, query, fav, onToggleFav, onOpen, view }) {
   const { Icon, hue } = metaFor(api.category)
@@ -38,7 +39,7 @@ function ApiCardBase({ api, query, fav, onToggleFav, onOpen, view }) {
           <button
             type="button"
             title={fav ? 'Remove from saved' : 'Save'}
-            onClick={(e) => { e.stopPropagation(); onToggleFav(api.id) }}
+            onClick={(e) => { e.stopPropagation(); onToggleFav(api) }}
             className={`-mr-1 -mt-0.5 shrink-0 rounded-lg p-1.5 transition hover:bg-[var(--panel-2)]
               ${fav ? 'text-amber-400' : 'text-[var(--muted)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}
           >
@@ -73,7 +74,7 @@ function ApiCardBase({ api, query, fav, onToggleFav, onOpen, view }) {
           href={api.url}
           target="_blank"
           rel="noreferrer noopener"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); track.openDocs(api) }}
           className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--muted)]
             transition group-hover:text-[var(--accent)] hover:bg-[color-mix(in_oklab,var(--accent)_12%,transparent)]"
         >

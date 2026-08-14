@@ -10,6 +10,7 @@ import {
 } from '../lib/submissions'
 import { isConfigured, ADMIN_EMAILS } from '../lib/firebase'
 import { useAuth } from '../lib/useAuth'
+import { track } from '../lib/analytics'
 import { Footer } from '../components/Footer'
 
 const TABS = [
@@ -68,7 +69,7 @@ function ReviewCard({ item, categories, reviewer, onBusy }) {
       authRaw: { none: 'None', apiKey: 'apiKey', oauth: 'OAuth', unknown: 'Unknown' }[draft.auth],
       cors: draft.cors,
       https: draft.https,
-    }, reviewer))
+    }, reviewer).then(() => track.review('approved', draft.category)))
 
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 shadow-[var(--shadow-sm)]">
@@ -197,7 +198,11 @@ function ReviewCard({ item, categories, reviewer, onBusy }) {
           </label>
           <div className="mt-2.5 flex gap-2">
             <button
-              onClick={() => run(async () => { await rejectSubmission(item.docId, reason, reviewer); setAsking(false) })}
+              onClick={() => run(async () => {
+                await rejectSubmission(item.docId, reason, reviewer)
+                track.review('rejected', item.category)
+                setAsking(false)
+              })}
               disabled={busy}
               className="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
             >
@@ -267,7 +272,7 @@ function ReviewCard({ item, categories, reviewer, onBusy }) {
 }
 
 export function Admin({ categories, stats, onHome, onBrowse }) {
-  const { user, loading, error, login, logout, admin } = useAuth()
+  const { user, loading, error, login, logout, admin } = useAuth('admin')
   const [items, setItems] = useState([])
   const [tab, setTab] = useState(STATUS.PENDING)
   const [feedErr, setFeedErr] = useState('')

@@ -7,6 +7,7 @@ import { search as scoreSearch } from '../lib/search'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { Highlight } from '../components/Bits'
 import { Footer } from '../components/Footer'
+import { UserMenu } from '../components/UserMenu'
 
 const SUGGESTIONS = ['weather', 'crypto', 'movies', 'translation', 'maps', 'currency', 'football', 'quotes']
 
@@ -16,7 +17,7 @@ const STEPS = [
   { Icon: Code2, title: 'Copy and ship', body: 'Grab a ready-made curl, fetch or axios snippet and paste it into your project.' },
 ]
 
-export function Landing({ stats, categories, index, dark, onToggleTheme, onSearch, onPickCategory, onPickApi, onBrowse, onShowSaved, onSubmit }) {
+export function Landing({ stats, categories, index, dark, onToggleTheme, onSearch, onPickCategory, onPickApi, onBrowse, onShowSaved, onSubmit, onAdmin }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -116,6 +117,12 @@ export function Landing({ stats, categories, index, dark, onToggleTheme, onSearc
             >
               Browse all <ArrowRight size={14} strokeWidth={2.2} />
             </button>
+            <UserMenu
+              context="landing"
+              onSubmit={onSubmit}
+              onShowSaved={onShowSaved}
+              onAdmin={onAdmin}
+            />
           </div>
         </div>
       </header>

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
+import { getAnalytics, isSupported } from 'firebase/analytics'
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -16,6 +17,16 @@ const config = {
 export const isConfigured = Boolean(config.apiKey && config.projectId)
 
 const app = isConfigured ? initializeApp(config) : null
+
+/**
+ * Analytics is optional and lazy: isSupported() is async and returns false in
+ * unsupported contexts (SSR, some in-app browsers, blocked cookies), so the
+ * instance is exposed as a promise and every call site tolerates null.
+ */
+export const analyticsPromise =
+  app && import.meta.env.VITE_ENABLE_ANALYTICS !== 'false' && import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
+    ? isSupported().then((ok) => (ok ? getAnalytics(app) : null)).catch(() => null)
+    : Promise.resolve(null)
 
 export const db = app ? getFirestore(app) : null
 export const auth = app ? getAuth(app) : null

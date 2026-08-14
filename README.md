@@ -31,6 +31,7 @@ npm run preview  # preview the build
 - **Sorting** — best match, A→Z, by category, no-key-first
 - **Detail drawer** — description, endpoint, copy-ready `curl` / `fetch` / `axios` snippets, full metadata
 - **Saved list** — star any API, persisted in localStorage
+- **Account menu** in the header — sign in with Google, avatar dropdown with submit / saved / review-queue shortcuts
 - Light + dark theme (persisted), fully responsive, `prefers-reduced-motion` aware
 
 ## Community submissions (Firebase)
@@ -67,6 +68,20 @@ dataset, marked with a **Community** badge.
 Admins can edit any field (including moving it to a different or brand-new category) before
 approving, reject with a reason, move an item back to pending, or delete it.
 
+## Analytics
+
+Firebase Analytics (GA4) is wired up through `src/lib/analytics.js`. Initialisation is lazy and
+guarded by `isSupported()`, and every call is fire-and-forget — a blocked or unsupported
+analytics context can never break a user action. Set `VITE_ENABLE_ANALYTICS=false` in `.env`
+to turn it off entirely.
+
+Events sent: `page_view`, `search`, `select_content` (API opened), `select_item` (category),
+`outbound_click` (docs visited), `add_to_wishlist` / `remove_from_wishlist` (saved APIs),
+`copy_snippet`, `login`, plus the submission funnel — `submission_started`,
+`submission_created`, `submission_blocked` (validation / duplicate / error) and
+`submission_reviewed` (approved / rejected). The signed-in user's uid is attached via
+`setUserId` so funnels can be followed across sessions.
+
 ## Structure
 
 ```
@@ -82,6 +97,8 @@ src/
   lib/firebase.js        # SDK init from .env + admin allowlist
   lib/submissions.js     # Firestore reads/writes for submissions
   lib/useAuth.js         # Google auth hook
+  lib/analytics.js       # GA4 event wrappers (safe no-ops when unsupported)
+  components/UserMenu.jsx # header account chip: sign in / avatar dropdown
   App.jsx                # hash routing + shared state (theme, saved, drawer)
 ```
 

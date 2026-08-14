@@ -8,6 +8,7 @@ import { AUTH_LABELS, metaFor } from '../lib/categories'
 import { ApiCard } from '../components/ApiCard'
 import { Sidebar } from '../components/Sidebar'
 import { Footer } from '../components/Footer'
+import { UserMenu } from '../components/UserMenu'
 
 const PAGE = 42
 
@@ -21,7 +22,7 @@ const SORTS = [
 export function Browse({
   apis, query, onQueryChange, category, onCategoryChange, showFavs, onShowFavsChange,
   categories, stats, index, favs, onToggleFav, onOpenApi, onOpenPalette,
-  dark, onToggleTheme, onHome, onSubmit,
+  dark, onToggleTheme, onHome, onSubmit, onAdmin,
 }) {
   const [sub, setSub] = useState(null)
   const [authFilter, setAuthFilter] = useState([])
@@ -193,6 +194,13 @@ export function Browse({
             >
               {dark ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
             </button>
+            <span className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
+            <UserMenu
+              context="browse"
+              onSubmit={onSubmit}
+              onShowSaved={() => onShowFavsChange(true)}
+              onAdmin={onAdmin}
+            />
           </div>
         </div>
       </header>
