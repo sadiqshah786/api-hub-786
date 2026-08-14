@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Star, ArrowUpRight, ShieldCheck, Globe, KeyRound } from 'lucide-react'
+import { Star, ArrowUpRight, ShieldCheck, Globe, KeyRound, Users } from 'lucide-react'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { Highlight, Badge } from './Bits'
 
@@ -61,6 +61,7 @@ function ApiCardBase({ api, query, fav, onToggleFav, onOpen, view }) {
           </Badge>
           {api.https && <Badge tone="green"><ShieldCheck size={11} strokeWidth={2.1} />HTTPS</Badge>}
           {api.cors === 'yes' && <Badge tone="blue"><Globe size={11} strokeWidth={2.1} />CORS</Badge>}
+          {api.community && <Badge tone="violet"><Users size={11} strokeWidth={2.1} />Community</Badge>}
         </div>
       </div>
 

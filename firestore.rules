@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// APIHub — public submissions with admin review.
+//
+// Paste this into Firebase console → Firestore Database → Rules → Publish.
+// Keep the admin list here in sync with VITE_ADMIN_EMAILS in .env: the app
+// only hides the UI, these rules are what actually enforce access.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function admins() {
+      return [
+        'shahsadiq208@gmail.com'
+      ];
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in admins();
+    }
+
+    function validSubmission(d) {
+      return d.name is string     && d.name.size() > 1   && d.name.size() < 120
+        && d.url is string        && d.url.size() > 8    && d.url.size() < 500
+        && d.url.matches('https?://.*')
+        && d.category is string   && d.category.size() > 1  && d.category.size() < 80
+        && d.desc is string       && d.desc.size() > 10  && d.desc.size() < 600
+        && d.auth in ['none', 'apiKey', 'oauth', 'unknown']
+        && d.cors in ['yes', 'no', 'unknown']
+        && d.https is bool;
+    }
+
+    match /submissions/{id} {
+      // Anyone can read entries that made it through review; admins see everything.
+      allow read: if resource.data.status == 'approved' || isAdmin();
+
+      // Anyone may submit, but only as a pending entry with sane fields.
+      allow create: if validSubmission(request.resource.data)
+                    && request.resource.data.status == 'pending'
+                    && !('reviewedBy' in request.resource.data);
+
+      // Only admins can approve, reject, edit or remove.
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -17,6 +17,10 @@ npm run preview  # preview the build
 
 **Landing (`#/`)** — full-width hero with a live search box: typing shows the top matching APIs inline, and Enter (or a suggestion, category card or popular chip) takes you straight into the directory with that filter already applied.
 
+**Submit (`#/submit`)** — public form to contribute an API, with live card preview and duplicate-URL detection.
+
+**Admin (`#/admin`)** — Google sign-in gated review queue: approve (with edits), reject with a reason, or delete.
+
 **Directory (`#/browse`)** — the working view: category sidebar with live counts, filters, sorting, grid/list toggle and infinite scroll. State lives in the URL hash (`#/browse?q=weather&cat=AI+%26+Machine+Learning&saved=1`) so the browser back button and shared links both work.
 
 ## Features
@@ -29,6 +33,39 @@ npm run preview  # preview the build
 - **Saved list** — star any API, persisted in localStorage
 - Light + dark theme (persisted), fully responsive, `prefers-reduced-motion` aware
 
+## Community submissions (Firebase)
+
+Anyone can submit an API at `#/submit`; it lands in a **pending** queue and only appears in the
+directory after an admin approves it at `#/admin`. Approved entries stream in live via Firestore
+`onSnapshot` and are merged into the same search, filters and category counts as the static
+dataset, marked with a **Community** badge.
+
+### Setup
+
+1. Copy `.env.example` to `.env` and fill in the Firebase web config, plus
+   `VITE_ADMIN_EMAILS` (comma-separated) for whoever may review submissions.
+2. Firebase console → **Firestore Database** → create database (production mode).
+3. Firebase console → **Authentication** → Sign-in method → enable **Google**.
+4. Firestore → **Rules** → paste `firestore.rules` and publish. Keep the admin list inside
+   that file in sync with `VITE_ADMIN_EMAILS` — the rules are what actually enforce access,
+   the env var only controls what the UI shows.
+5. Restart the dev server (Vite reads `.env` at startup).
+
+### Data model — `submissions/{id}`
+
+| field | notes |
+|---|---|
+| `name`, `url`, `domain`, `category`, `sub`, `desc` | the entry itself |
+| `auth` | `none` \| `apiKey` \| `oauth` \| `unknown` |
+| `https` (bool), `cors` | `yes` \| `no` \| `unknown` |
+| `docsNotes` | free-text note for the reviewer |
+| `submittedBy` | `{ name, email }`, both optional |
+| `status` | `pending` \| `approved` \| `rejected` |
+| `createdAt`, `reviewedAt`, `reviewedBy`, `rejectionReason` | review trail |
+
+Admins can edit any field (including moving it to a different or brand-new category) before
+approving, reject with a reason, move an item back to pending, or delete it.
+
 ## Structure
 
 ```
@@ -39,6 +76,11 @@ src/
   components/            # ApiCard, DetailDrawer, Sidebar, CommandPalette, Footer, Bits
   pages/Landing.jsx      # marketing / entry page
   pages/Browse.jsx       # directory with sidebar
+  pages/Submit.jsx       # public submission form
+  pages/Admin.jsx        # review queue (Google sign-in + email allowlist)
+  lib/firebase.js        # SDK init from .env + admin allowlist
+  lib/submissions.js     # Firestore reads/writes for submissions
+  lib/useAuth.js         # Google auth hook
   App.jsx                # hash routing + shared state (theme, saved, drawer)
 ```
 

@@ -1,4 +1,4 @@
-import { PlugZap, Heart } from 'lucide-react'
+import { PlugZap, Heart, ShieldCheck } from 'lucide-react'
 
 // lucide dropped brand marks, so the GitHub logo is inlined here.
 const GithubMark = ({ size = 13 }) => (
@@ -17,7 +17,12 @@ export function Footer({ stats, compact = false }) {
         <span className="flex items-center gap-2">
           <PlugZap size={14} strokeWidth={2} className="text-[var(--accent)]" />
           <b className="font-semibold text-[var(--text)]">APIHub</b>
-          {stats && <>— {stats.total.toLocaleString()} free &amp; public APIs</>}
+          {stats && (
+            <>
+              — {stats.total.toLocaleString()} free &amp; public APIs
+              {stats.community > 0 && <> · {stats.community} community-added</>}
+            </>
+          )}
         </span>
 
         <span className="flex flex-wrap items-center justify-center gap-1.5 sm:ml-auto">
@@ -33,15 +38,24 @@ export function Footer({ stats, compact = false }) {
           <Heart size={11} strokeWidth={2.2} fill="currentColor" className="text-[var(--accent)]" />
         </span>
 
-        <a
-          href={GITHUB_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1.5 font-medium transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        >
-          <GithubMark size={13} />
-          @{GITHUB_USER}
-        </a>
+        <span className="flex items-center gap-2">
+          <a
+            href="#/admin"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 font-medium transition hover:text-[var(--accent)]"
+            title="Admin review queue"
+          >
+            <ShieldCheck size={13} strokeWidth={1.9} /> Admin
+          </a>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1.5 font-medium transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <GithubMark size={13} />
+            @{GITHUB_USER}
+          </a>
+        </span>
       </div>
     </footer>
   )

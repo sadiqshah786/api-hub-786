@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Search, X, Sun, Moon, SlidersHorizontal, Menu, LayoutGrid, List,
-  PlugZap, Shuffle, ChevronRight, Star, SearchX, ArrowUp, Check, Home,
+  PlugZap, Shuffle, ChevronRight, Star, SearchX, ArrowUp, Check, Home, Plus,
 } from 'lucide-react'
-import RAW from '../data/apis.json'
 import { search } from '../lib/search'
 import { AUTH_LABELS, metaFor } from '../lib/categories'
 import { ApiCard } from '../components/ApiCard'
@@ -20,9 +19,9 @@ const SORTS = [
 ]
 
 export function Browse({
-  query, onQueryChange, category, onCategoryChange, showFavs, onShowFavsChange,
+  apis, query, onQueryChange, category, onCategoryChange, showFavs, onShowFavsChange,
   categories, stats, index, favs, onToggleFav, onOpenApi, onOpenPalette,
-  dark, onToggleTheme, onHome,
+  dark, onToggleTheme, onHome, onSubmit,
 }) {
   const [sub, setSub] = useState(null)
   const [authFilter, setAuthFilter] = useState([])
@@ -38,13 +37,13 @@ export function Browse({
   const subcategories = useMemo(() => {
     if (!category) return []
     const counts = new Map()
-    for (const a of RAW) if (a.category === category && a.sub) counts.set(a.sub, (counts.get(a.sub) || 0) + 1)
+    for (const a of apis) if (a.category === category && a.sub) counts.set(a.sub, (counts.get(a.sub) || 0) + 1)
     return [...counts.entries()].sort((a, b) => b[1] - a[1])
-  }, [category])
+  }, [category, apis])
 
   const results = useMemo(() => {
     const term = query.trim()
-    let list = term ? search(index, term) : RAW
+    let list = term ? search(index, term) : apis
 
     if (showFavs) list = list.filter((a) => favs.has(a.id))
     if (category) list = list.filter((a) => a.category === category)
@@ -62,7 +61,7 @@ export function Browse({
       list = [...list].sort((a, b) => rank[a.auth] - rank[b.auth] || a.name.localeCompare(b.name))
     }
     return list
-  }, [query, index, category, sub, authFilter, httpsOnly, corsOnly, sort, showFavs, favs])
+  }, [apis, query, index, category, sub, authFilter, httpsOnly, corsOnly, sort, showFavs, favs])
 
   useEffect(() => { setLimit(PAGE) }, [query, category, sub, authFilter, httpsOnly, corsOnly, sort, showFavs])
   useEffect(() => { setSub(null) }, [category])
@@ -94,7 +93,7 @@ export function Browse({
   }
 
   const surprise = () => {
-    const pool = results.length ? results : RAW
+    const pool = results.length ? results : apis
     onOpenApi(pool[Math.floor(Math.random() * pool.length)])
   }
 
@@ -156,6 +155,12 @@ export function Browse({
 
           <div className="ml-auto flex items-center gap-1">
             <button
+              onClick={onSubmit}
+              className="mr-1 hidden items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-[13px] font-medium text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] md:inline-flex"
+            >
+              <Plus size={14} strokeWidth={2.2} /> Submit API
+            </button>
+            <button
               onClick={onHome}
               title="Home"
               className="hidden rounded-xl p-2 text-[var(--muted)] transition hover:bg-[var(--panel-2)] hover:text-[var(--accent)] sm:block"
@@ -197,7 +202,7 @@ export function Browse({
           categories={categories}
           active={category}
           onPick={onCategoryChange}
-          total={RAW.length}
+          total={apis.length}
           favCount={favs.size}
           showFavs={showFavs}
           onToggleFavs={onShowFavsChange}
@@ -385,12 +390,20 @@ export function Browse({
                   ? 'Nothing saved yet — tap the star on any card to keep it here.'
                   : 'Try a broader keyword, or clear a filter or two.'}
               </p>
-              <button
-                onClick={clearAll}
-                className="mt-5 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition hover:opacity-90"
-              >
-                Reset everything
-              </button>
+              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                <button
+                  onClick={clearAll}
+                  className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition hover:opacity-90"
+                >
+                  Reset everything
+                </button>
+                <button
+                  onClick={onSubmit}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-4 py-2 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Plus size={14} strokeWidth={2.2} /> Submit a missing API
+                </button>
+              </div>
             </div>
           ) : (
             <>

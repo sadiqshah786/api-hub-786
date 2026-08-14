@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Search, PlugZap, Sun, Moon, ArrowRight, Zap, ShieldCheck, Layers, Globe,
-  CornerDownLeft, Star, Sparkles, KeyRound, Code2,
+  CornerDownLeft, Star, Sparkles, KeyRound, Code2, Plus,
 } from 'lucide-react'
 import { search as scoreSearch } from '../lib/search'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
@@ -16,7 +16,7 @@ const STEPS = [
   { Icon: Code2, title: 'Copy and ship', body: 'Grab a ready-made curl, fetch or axios snippet and paste it into your project.' },
 ]
 
-export function Landing({ stats, categories, index, dark, onToggleTheme, onSearch, onPickCategory, onPickApi, onBrowse, onShowSaved }) {
+export function Landing({ stats, categories, index, dark, onToggleTheme, onSearch, onPickCategory, onPickApi, onBrowse, onShowSaved, onSubmit }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -103,6 +103,12 @@ export function Landing({ stats, categories, index, dark, onToggleTheme, onSearc
               title="Toggle theme"
             >
               {dark ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
+            </button>
+            <button
+              onClick={onSubmit}
+              className="hidden items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--panel)] px-3.5 py-2 text-[13px] font-medium text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:inline-flex"
+            >
+              <Plus size={14} strokeWidth={2.2} /> Submit API
             </button>
             <button
               onClick={onBrowse}
@@ -338,7 +344,7 @@ export function Landing({ stats, categories, index, dark, onToggleTheme, onSearc
           <Sparkles size={22} strokeWidth={1.9} className="mx-auto text-[var(--accent)]" />
           <h2 className="mt-3 text-[26px] font-bold tracking-[-0.025em]">Ready to build something?</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--muted)]">
-            Open the full directory — filter by auth, HTTPS and CORS, save your favourites, and copy the snippet.
+            Open the full directory — or add an API that is missing. Every submission is reviewed by an admin before it goes live.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <button
@@ -348,10 +354,16 @@ export function Landing({ stats, categories, index, dark, onToggleTheme, onSearc
               Explore the directory <ArrowRight size={15} strokeWidth={2.2} />
             </button>
             <button
-              onClick={onShowSaved}
+              onClick={onSubmit}
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--panel)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              <Star size={15} strokeWidth={1.9} /> See saved APIs
+              <Plus size={15} strokeWidth={2.2} /> Submit your API
+            </button>
+            <button
+              onClick={onShowSaved}
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--muted)] transition hover:text-[var(--accent)]"
+            >
+              <Star size={15} strokeWidth={1.9} /> Saved APIs
             </button>
           </div>
         </div>

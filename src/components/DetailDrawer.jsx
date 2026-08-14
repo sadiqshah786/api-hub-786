@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  X, ExternalLink, Star, ShieldCheck, ShieldOff, Globe, KeyRound, Code2, Link2,
+  X, ExternalLink, Star, ShieldCheck, ShieldOff, Globe, KeyRound, Code2, Link2, Users,
 } from 'lucide-react'
 import { metaFor, AUTH_LABELS } from '../lib/categories'
 import { Badge, CopyButton } from './Bits'
@@ -89,6 +89,7 @@ export function DetailDrawer({ api, fav, onToggleFav, onClose, onPickCategory })
               {api.https ? <ShieldCheck size={11} strokeWidth={2} /> : <ShieldOff size={11} strokeWidth={2} />}
               {api.https ? 'HTTPS' : 'HTTP only'}
             </Badge>
+            {api.community && <Badge tone="violet"><Users size={11} strokeWidth={2} />Community-added</Badge>}
             <Badge tone={api.cors === 'yes' ? 'blue' : 'slate'}>
               <Globe size={11} strokeWidth={2} />
               CORS: {api.cors === 'yes' ? 'yes' : api.cors === 'no' ? 'no' : 'unknown'}
@@ -150,7 +151,10 @@ export function DetailDrawer({ api, fav, onToggleFav, onClose, onPickCategory })
                 ['Subcategory', api.sub || '—'],
                 ['Auth', api.authRaw],
                 ['Host', api.domain],
-                ['Listed in', api.source],
+                ['Listed in', api.community ? 'Community submission (admin approved)' : api.source],
+                ...(api.submittedBy?.name || api.submittedBy?.email
+                  ? [['Submitted by', [api.submittedBy.name, api.submittedBy.email].filter(Boolean).join(' · ')]]
+                  : []),
               ].map(([k, v]) => (
                 <div key={k} className="flex gap-4 px-3 py-2.5">
                   <dt className="w-28 shrink-0 text-[var(--muted)]">{k}</dt>
